@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="../app/icon-v3-180.png">
 <link rel="manifest" href="../app/manifest.webmanifest?v=3">
 <meta name="apple-mobile-web-app-title" content="MT STICKER">
-<title>MT STICKER (ตัวอย่าง 0.6.18)</title>
+<title>MT STICKER (ตัวอย่าง 0.6.19)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -209,7 +209,7 @@ table.t.docs{min-width:0}
 .tile .tl{font-size:15px;font-weight:700;color:var(--tx);letter-spacing:.2px;margin-bottom:1px}.tile.on .tl{color:#fff}@media(max-width:700px){.tile .tl{font-size:14px}}
 .prbtn2{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-bottom:12px;background:linear-gradient(135deg,#F59E0B,#C2410C);border:0;color:#fff;font-weight:700;font-size:17px;padding:13px 20px;border-radius:14px;box-shadow:0 6px 20px rgba(245,158,11,.3)}.prbtn2:active{transform:scale(.98)}
 /* version label */
-:root{--ver:"เวอร์ชัน 0.6.18 (ตัวอย่าง)"}
+:root{--ver:"เวอร์ชัน 0.6.19 (ตัวอย่าง)"}
 .auth::after,.sidefoot::after,.more::after{content:var(--ver);display:block;text-align:center;font-size:11px;color:var(--mut);opacity:.75;margin-top:6px}
 .more::after{grid-column:1/-1}
 </style>
@@ -525,7 +525,15 @@ const pAl=(l,oid)=>l.alloc&&l.alloc[oid]!=null?l.alloc[oid]:(l.orderId==oid&&!(l
 const payList=oid=>ledger.filter(l=>l.kind=='in'&&pAl(l,oid)!=null).sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:(a.created||0)-(b.created||0)));
 const payMulti=l=>(l.orderIds&&l.orderIds.length>1)||(l.alloc&&Object.keys(l.alloc).length>1);
 function payHist(oid){const o=orders.find(x=>x.id==oid);if(!o)return;const L=payList(oid),sum=L.reduce((t,l)=>t+pAl(l,oid),0),extra=(o.deposit||0)-sum;
-  openModal(`<div class="row" style="justify-content:space-between;align-items:center"><h2>ประวัติรับเงิน</h2><button class="icb" onclick="closeModal()" aria-label="ปิด">✕</button></div><p class="mut">${esc(o.customer)} · ${esc(o.job||'')}<br>ราคา ${fmt(o.price)} · ชำระแล้ว ${fmt(o.deposit||0)} · ค้าง ${fmt(rest(o))}</p>${L.map(l=>`<div class="card" style="padding:10px 12px;margin:6px 0"><div class="top2"><b>฿${fmt(pAl(l,oid))}</b><span class="mut">${dth(l.date)} · ${esc(payTxt(l)||'')}</span></div>${payMulti(l)?`<div class="mut">รับรวม ${Object.keys(l.alloc||{}).length||l.orderIds.length} งาน ฿${fmt(l.amt)} (ยกเลิกจะยกเลิกทั้งรายการ)</div>`:''}<div class="row" style="margin-top:6px"><button class="btn sm" onclick="editPay('${l.id}','${oid}')">แก้ไข</button><button class="btn sm danger" onclick="cancelPay('${l.id}','${oid}',this)">ยกเลิกการรับเงิน</button></div></div>`).join('')||'<p class="mut">ไม่มีรายการรับเงินในบัญชีของงานนี้</p>'}${Math.abs(extra)>0.5?`<p class="mut">หมายเหตุ: ยอดชำระของงานต่างจากรายการในบัญชี ฿${fmt(extra)} (อาจเป็นรายการเก่าที่ไม่มีบันทึกในบัญชี)</p>`:''}<div class="row"><button class="btn grn" onclick="openPay('${oid}')"${rest(o)>0?'':' disabled'}>รับเงินเพิ่ม</button><button class="btn" onclick="closeModal()">ปิด</button></div>`)}
+  openModal(`<div class="row" style="justify-content:space-between;align-items:center"><h2>ประวัติรับเงิน</h2><button class="icb" onclick="closeModal()" aria-label="ปิด">✕</button></div><p class="mut">${esc(o.customer)} · ${esc(o.job||'')}<br>ราคา ${fmt(o.price)} · ชำระแล้ว ${fmt(o.deposit||0)} · ค้าง ${fmt(rest(o))}</p>${L.map(l=>`<div class="card" style="padding:10px 12px;margin:6px 0"><div class="top2"><b>฿${fmt(pAl(l,oid))}</b><span class="mut">${dth(l.date)} · ${esc(payTxt(l)||'')}</span></div>${payMulti(l)?`<div class="mut">รับรวม ${Object.keys(l.alloc||{}).length||l.orderIds.length} งาน ฿${fmt(l.amt)} (ยกเลิกจะยกเลิกทั้งรายการ)</div>`:''}<div class="row" style="margin-top:6px"><button class="btn sm" onclick="editPay('${l.id}','${oid}')">แก้ไข</button><button class="btn sm danger" onclick="cancelPay('${l.id}','${oid}',this)">ยกเลิกการรับเงิน</button></div></div>`).join('')||'<p class="mut">ไม่มีรายการรับเงินในบัญชีของงานนี้</p>'}${extra>0.5?uList(o).map(l=>`<div class="card" style="padding:10px 12px;margin:6px 0"><div class="top2"><b>รับรวมหลายงาน ฿${fmt(l.amt)}</b><span class="mut">${dth(l.date)} · ${esc(payTxt(l)||'')}</span></div><div class="mut">${esc(l.note||'')}<br>รายการเก่า แก้ได้เฉพาะวันที่และวิธีรับเงิน</div><div class="row" style="margin-top:6px"><button class="btn sm" onclick="editMeth('${l.id}','${oid}')">แก้ไขวิธีรับเงิน</button></div></div>`).join('')+(uList(o).length?'':`<div class="card" style="padding:10px 12px;margin:6px 0"><div class="top2"><b>ยอดชำระที่ยังไม่มีรายการของงานนี้ ฿${fmt(extra)}</b></div><div class="mut">วิธีรับเงินที่บันทึกไว้กับงาน: ${esc(payTxt(o)||'ไม่ระบุ')}</div><div class="row" style="margin-top:6px"><button class="btn sm" onclick="editMeth('','${oid}')">แก้ไขวิธีรับเงิน</button></div></div>`):''}<div class="row"><button class="btn grn" onclick="openPay('${oid}')"${rest(o)>0?'':' disabled'}>รับเงินเพิ่ม</button><button class="btn" onclick="closeModal()">ปิด</button></div>`)}
+const uList=o=>ledger.filter(l=>l.kind=='in'&&!l.orderId&&!l.alloc&&typeof l.note=='string'&&l.note.indexOf(o.customer+' · ')==0&&l.note.indexOf('รับชำระเครดิต')>0).sort((a,b)=>(b.created||0)-(a.created||0));
+function editMeth(lid,oid){const l=lid?ledger.find(x=>x.id==lid):null,o=orders.find(x=>x.id==oid);if(!o)return;const cur=l||o;
+  openModal(`<h2>แก้ไขวิธีรับเงิน</h2><p class="mut">${esc(o.customer)} · ${esc(o.job||'')}${l?'<br>รายการรับรวมหลายงาน ฿'+fmt(l.amt)+' (แก้ทั้งรายการ)':''}</p>${l?`<div class="row"><label>วันที่รับ<input id="md" type="date" value="${esc(l.date||today())}"></label></div>`:''}${payFld('m')}<span id="me" class="err"></span><div class="row"><button class="btn grn" onclick="saveMeth('${lid}','${oid}')">บันทึก</button><button class="btn" onclick="payHist('${oid}')">← กลับ</button></div>`);
+  $('#mpm').value=cur.method=='transfer'?'transfer':'cash';$('#mpm').dispatchEvent(new Event('change'));if(cur.bank&&$('#mbk'))$('#mbk').value=cur.bank}
+async function saveMeth(lid,oid){const o=orders.find(x=>x.id==oid),l=lid?ledger.find(x=>x.id==lid):null;if(!o)return;const pm=payRead('m');
+  try{await db.doc('orders/'+oid).update({method:pm.method,bank:pm.bank});o.method=pm.method;o.bank=pm.bank;
+    if(l){const upd={method:pm.method,bank:pm.bank,date:($('#md')&&$('#md').value)||l.date};if(typeof l.note=='string'&&/ · (เงินสด|เงินโอน.*)$/.test(l.note))upd.note=l.note.replace(/ · (เงินสด|เงินโอน.*)$/,' · '+pm.txt);await db.doc('ledger/'+lid).update(upd);Object.assign(l,upd)}
+    payHist(oid)}catch(e){$('#me').textContent='บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'}}
 function editPay(lid,oid){const l=ledger.find(x=>x.id==lid),o=orders.find(x=>x.id==oid);if(!l||!o)return;const a=pAl(l,oid);
   openModal(`<h2>แก้ไขการรับเงิน</h2><p class="mut">${esc(o.customer)} · ${esc(o.job||'')}${payMulti(l)?'<br>รับรวมหลายงาน แก้ไขเฉพาะส่วนของงานนี้':''}</p><div class="row"><label>จำนวนเงินของงานนี้<input id="ea" type="number" inputmode="numeric" value="${a}"></label><label>วันที่รับ<input id="ed" type="date" value="${esc(l.date||today())}"></label></div>${payFld('e')}<span id="ee2" class="err"></span><div class="row"><button class="btn grn" onclick="saveEditPay('${lid}','${oid}')">บันทึกการแก้ไข</button><button class="btn" onclick="payHist('${oid}')">← กลับ</button></div>`);
   $('#epm').value=l.method=='transfer'?'transfer':'cash';$('#epm').dispatchEvent(new Event('change'));if(l.bank&&$('#ebk'))$('#ebk').value=l.bank}
@@ -991,7 +999,7 @@ async function rmM(b){
   const row=b.closest('.mrow'),next=row.nextSibling;row.remove();
   if(!(await saveSet(null))){$('#ml').insertBefore(row,next);b.classList.remove('arm')}}
 function moreV(){const o=role=='owner';return `<div class="more">${[['customers','ลูกค้า','users'],['credit','เครดิต วางบิล','coins']].concat(role=='owner'?[]:[['acct','บัญชีของฉัน','users']]).concat([['calc','คิดราคา','calc']]).concat(o?[['users','พนักงานและบัญชี','users'],['set','ตั้งค่า','set']]:[]).map(n=>`<button class="btn" onclick="go('${n[0]}')">${svg(n[2],22)}${n[1]}</button>`).join('')}<button class="btn" onclick="openKalc()">${svg('calc',22)}เครื่องคิดเลข</button><button class="btn danger" onclick="logout()">${svg('out',22)}ออกจากระบบ</button></div>`}
-const BUILD='20261204k';
+const BUILD='20261204l';
 (async()=>{try{const t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!=BUILD&&sessionStorage.getItem('bld')!=m[1]){sessionStorage.setItem('bld',m[1]);location.reload()}}catch(e){}})();
 init();
 </script>
