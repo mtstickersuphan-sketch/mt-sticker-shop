@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="../app/icon-v3-180.png">
 <link rel="manifest" href="../app/manifest.webmanifest?v=3">
 <meta name="apple-mobile-web-app-title" content="MT STICKER">
-<title>MT STICKER (ตัวอย่าง 0.6.15)</title>
+<title>MT STICKER (ตัวอย่าง 0.6.16)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -209,7 +209,7 @@ table.t.docs{min-width:0}
 .tile .tl{font-size:15px;font-weight:700;color:var(--tx);letter-spacing:.2px;margin-bottom:1px}.tile.on .tl{color:#fff}@media(max-width:700px){.tile .tl{font-size:14px}}
 .prbtn2{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-bottom:12px;background:linear-gradient(135deg,#F59E0B,#C2410C);border:0;color:#fff;font-weight:700;font-size:17px;padding:13px 20px;border-radius:14px;box-shadow:0 6px 20px rgba(245,158,11,.3)}.prbtn2:active{transform:scale(.98)}
 /* version label */
-:root{--ver:"เวอร์ชัน 0.6.15 (ตัวอย่าง)"}
+:root{--ver:"เวอร์ชัน 0.6.16 (ตัวอย่าง)"}
 .auth::after,.sidefoot::after,.more::after{content:var(--ver);display:block;text-align:center;font-size:11px;color:var(--mut);opacity:.75;margin-top:6px}
 .more::after{grid-column:1/-1}
 </style>
@@ -522,13 +522,14 @@ async function savePay(id){const o=orders.find(x=>x.id==id),a=+$('#pa').value;if
   try{const pm=payRead('p');await db.doc('orders/'+id).update({deposit:(o.deposit||0)+a,method:pm.method,bank:pm.bank});await db.collection('ledger').add({date:$('#pd').value||today(),kind:'in',cat:'รับชำระงาน',amt:a,note:o.customer+(o.job?' · '+o.job:'')+' · '+pm.txt,method:pm.method,bank:pm.bank,orderId:id,created:Date.now()});closeModal()}catch(e){$('#pe').textContent='บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'}}
 /* ---------- documents ---------- */
 function calcDoc(d){const sub=(d.items||[]).reduce((s,x)=>s+(+x.q||0)*(+x.u||0),0),disc=+d.disc||0,base=Math.max(0,sub-disc),vat=d.vat?Math.round(base*.07):0,total=base+vat,paid=+d.paid||0;return{sub,disc,base,vat,total,paid,bal:total-paid}}
-function dMons(){const m=new Set(docs.map(d=>String(d.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)));m.add(today().slice(0,7));return [...m].sort().reverse()}
-function dmSet(v){window._dm=v;render(true)}
-function dmStep(n){const m=dMons(),i=m.indexOf(window._dm);if(i<0){window._dm=m[0]}else{const j=i+n;if(j>=0&&j<m.length)window._dm=m[j]}render(true)}
+function dYears(){const m=new Set(docs.map(d=>String(d.date||'').slice(0,4)).filter(x=>/^\d{4}$/.test(x)));m.add(today().slice(0,4));return [...m].sort().reverse()}
+function dmSet(m,y){if(m!=null)window._dmo=m;if(y!=null)window._dy=y;render(true)}
+function dmNow(){window._dy=today().slice(0,4);window._dmo=today().slice(5,7);render(true)}
+function dmStep(n){let y=+(window._dy&&window._dy!='all'?window._dy:today().slice(0,4)),m=+(window._dmo&&window._dmo!='all'?window._dmo:today().slice(5,7))+n;if(m<1){m=12;y--}if(m>12){m=1;y++}window._dy=String(y);window._dmo=pad(m);render(true)}
 function docsV(){
-  window._dm=window._dm||'all';const mons=dMons(),inM=docs.filter(d=>window._dm=='all'||String(d.date||'').slice(0,7)==window._dm);
+  const ys=dYears(),dy=window._dy||'all',dmo=window._dmo||'all',inM=docs.filter(d=>{const k=String(d.date||'');return (dy=='all'||k.slice(0,4)==dy)&&(dmo=='all'||k.slice(5,7)==dmo)});
   const l=inM.filter(d=>dfil=='all'||d.type==dfil).sort((a,b)=>(b.created||0)-(a.created||0));
-  const mbar=`<div class="bar" style="align-items:center;gap:8px"><button class="icb" onclick="dmStep(1)" aria-label="เดือนก่อน"${mons.indexOf(window._dm)>=mons.length-1?' disabled':''}>‹</button><select id="dms" aria-label="เลือกเดือน" style="width:auto;min-width:170px;font-weight:700" onchange="dmSet(this.value)"><option value="all"${window._dm=='all'?' selected':''}>ทุกเดือน</option>${mons.map(k=>`<option value="${k}"${window._dm==k?' selected':''}>${mlabel(k)}</option>`).join('')}</select><button class="icb" onclick="dmStep(-1)" aria-label="เดือนถัดไป"${mons.indexOf(window._dm)<=0?' disabled':''}>›</button><button class="btn sm" onclick="dmSet('${today().slice(0,7)}')">เดือนนี้</button></div>`;
+  const mbar=`<div class="bar" style="align-items:center;gap:8px;flex-wrap:wrap"><button class="icb" onclick="dmStep(-1)" aria-label="เดือนก่อน">‹</button><select aria-label="เลือกเดือน" style="width:auto;min-width:130px;font-weight:700" onchange="dmSet(this.value,null)"><option value="all"${dmo=='all'?' selected':''}>ทุกเดือน</option>${TMF.map((n,i)=>`<option value="${pad(i+1)}"${dmo==pad(i+1)?' selected':''}>${n}</option>`).join('')}</select><select aria-label="เลือก พ.ศ." style="width:auto;min-width:110px;font-weight:700" onchange="dmSet(null,this.value)"><option value="all"${dy=='all'?' selected':''}>ทุกปี</option>${ys.map(y=>`<option value="${y}"${dy==y?' selected':''}>พ.ศ. ${+y+543}</option>`).join('')}</select><button class="icb" onclick="dmStep(1)" aria-label="เดือนถัดไป">›</button><button class="btn sm" onclick="dmNow()">เดือนนี้</button></div>`;
   const chips=[['all','ทั้งหมด']].concat(Object.keys(DT).map(k=>[k,DT[k][0]]));
   return `${mbar}<button class="bigadd" onclick="newDoc()">${svg('plus',28)}สร้างเอกสาร</button><div class="bar"><div class="tiles" style="flex:1">${chips.map(c=>`<button class="tile${dfil==c[0]?' on':''}" onclick="dfil='${c[0]}';render(true)"><b>${c[0]=='all'?inM.length:inM.filter(d=>d.type==c[0]).length}</b><span>${c[1]}</span></button>`).join('')}</div></div><div class="panel"><div class="tw"><table class="t docs"><thead><tr><th>เลขที่</th><th>ประเภท</th><th>ลูกค้า</th><th>วันที่</th><th class="num">ยอดรวม</th><th></th></tr></thead><tbody>${l.map(d=>`<tr><td>${esc(d.no)}</td><td><span class="badge" style="--c:${d.type=='quote'?'#4C8DFF':d.type=='invoice'?'#F5A524':d.type=='statement'?'#A78BFA':'#2FD07A'}">${DT[d.type]?DT[d.type][0]:''}</span></td><td>${esc(d.customer)}</td><td>${dshort(d.date)}</td><td class="num">${fmt(d.total)}</td><td><button class="btn sm" onclick="viewDoc('${d.id}')">เปิด</button></td></tr>`).join('')||`<tr><td colspan="6" class="mut">${docs.length?'ไม่มีเอกสารในเดือน/ประเภทที่เลือก':'ยังไม่มีเอกสาร กด "สร้างเอกสาร" เพื่อทำใบเสนอราคา'}</td></tr>`}</tbody></table></div></div>`;
 }
@@ -972,7 +973,7 @@ async function rmM(b){
   const row=b.closest('.mrow'),next=row.nextSibling;row.remove();
   if(!(await saveSet(null))){$('#ml').insertBefore(row,next);b.classList.remove('arm')}}
 function moreV(){const o=role=='owner';return `<div class="more">${[['customers','ลูกค้า','users'],['credit','เครดิต วางบิล','coins']].concat(role=='owner'?[]:[['acct','บัญชีของฉัน','users']]).concat([['calc','คิดราคา','calc']]).concat(o?[['users','พนักงานและบัญชี','users'],['set','ตั้งค่า','set']]:[]).map(n=>`<button class="btn" onclick="go('${n[0]}')">${svg(n[2],22)}${n[1]}</button>`).join('')}<button class="btn" onclick="openKalc()">${svg('calc',22)}เครื่องคิดเลข</button><button class="btn danger" onclick="logout()">${svg('out',22)}ออกจากระบบ</button></div>`}
-const BUILD='20261204h';
+const BUILD='20261204i';
 (async()=>{try{const t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!=BUILD&&sessionStorage.getItem('bld')!=m[1]){sessionStorage.setItem('bld',m[1]);location.reload()}}catch(e){}})();
 init();
 </script>
