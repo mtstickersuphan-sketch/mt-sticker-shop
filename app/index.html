@@ -209,7 +209,7 @@ table.t.docs{min-width:0}
 .tile .tl{font-size:15px;font-weight:700;color:var(--tx);letter-spacing:.2px;margin-bottom:1px}.tile.on .tl{color:#fff}@media(max-width:700px){.tile .tl{font-size:14px}}
 .prbtn2{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-bottom:12px;background:linear-gradient(135deg,#F59E0B,#C2410C);border:0;color:#fff;font-weight:700;font-size:17px;padding:13px 20px;border-radius:14px;box-shadow:0 6px 20px rgba(245,158,11,.3)}.prbtn2:active{transform:scale(.98)}
 /* version label */
-:root{--ver:"เวอร์ชัน 0.6.16"}
+:root{--ver:"เวอร์ชัน 0.6.17"}
 .auth::after,.sidefoot::after,.more::after{content:var(--ver);display:block;text-align:center;font-size:11px;color:var(--mut);opacity:.75;margin-top:6px}
 .more::after{grid-column:1/-1}
 </style>
@@ -473,8 +473,8 @@ function gPay(idx){const os=gOs(idx).filter(o=>rest(o)>0);if(!os.length)return;c
   openModal(`<h2>รับเงิน</h2><p class="mut">${esc(os[0].customer)}<br>${os.length} งานที่เลือก · ยอดค้าง ฿${fmt(tot)}${os.length>1?' · ตัดยอดงานเก่าสุดก่อน':''}</p>${os.map(o=>`<div class="top2 mut"><span>${esc(o.job||o.mat||'งาน')}</span><span>฿${fmt(rest(o))}</span></div>`).join('')}<div class="row"><label>จำนวนเงินที่รับ<input id="ja" type="number" inputmode="numeric" value="${tot}"></label><label>วันที่รับ<input id="jd" type="date" value="${today()}"></label></div>${payFld('j')}<span id="je" class="err"></span><div class="row"><button class="btn grn" onclick="saveGPay(${idx})">บันทึกรับเงิน</button><button class="btn" onclick="closeModal()">ยกเลิก</button></div>`);$('#ja').select()}
 async function saveGPay(idx){const os=gOs(idx).filter(o=>rest(o)>0),a=+$('#ja').value,tot=os.reduce((t,o)=>t+rest(o),0);
   if(!(a>0)){$('#je').textContent='ใส่จำนวนเงินมากกว่า 0';return}if(a>tot){$('#je').textContent='เกินยอดค้างที่เลือก ฿'+fmt(tot);return}
-  const pm=payRead('j'),dt=$('#jd').value||today();let left=a;
-  try{for(const o of os){if(left<=0)break;const t=Math.min(left,rest(o));await db.doc('orders/'+o.id).update({deposit:(o.deposit||0)+t,method:pm.method,bank:pm.bank});await db.collection('ledger').add({date:dt,kind:'in',cat:'รับชำระงาน',amt:t,note:o.customer+(o.job?' · '+o.job:'')+' · '+pm.txt,method:pm.method,bank:pm.bank,orderId:o.id,created:Date.now()});left-=t}
+  const pm=payRead('j'),dt=$('#jd').value||today(),paid=[];let left=a;
+  try{for(const o of os){if(left<=0)break;const t=Math.min(left,rest(o));await db.doc('orders/'+o.id).update({deposit:(o.deposit||0)+t,method:pm.method,bank:pm.bank});paid.push(o);left-=t}if(paid.length)await db.collection('ledger').add({date:dt,kind:'in',cat:'รับชำระงาน',amt:a,note:paid[0].customer+' · '+(paid.length>1?paid.length+' งาน: ':'')+paid.map(o=>o.job||o.mat||'งาน').join(', ')+' · '+pm.txt,method:pm.method,bank:pm.bank,orderId:paid[0].id,orderIds:paid.map(o=>o.id),created:Date.now()});
     window._gsel=new Set();closeModal()}catch(e){$('#je').textContent='บันทึกไม่สำเร็จ บางงานอาจถูกตัดยอดไปแล้ว ตรวจสอบก่อนลองใหม่'}}
 function ordGrp(list){const m=new Map();list.forEach(o=>{const k=nkey(o.customer);if(!m.has(k))m.set(k,[]);m.get(k).push(o)});window._grp=[];
   return [...m.entries()].map(([k,g])=>{if(g.length==1)return card(g[0]);const idx=window._grp.push(k)-1,ow=g.reduce((t,o)=>t+rest(o),0),c=findCust(g[0].customer);
@@ -859,8 +859,8 @@ function cjPay(i){const c=window._cc[i],os=cjSelOs(i);if(!c||!os.length)return;c
   openModal(`<h2>รับเงิน</h2><p class="mut">${esc(c.name)}<br>${os.length} งานที่เลือก · ยอดค้าง ฿${fmt(tot)}${os.length>1?' · ตัดยอดงานเก่าสุดก่อน':''}</p>${os.map(o=>`<div class="top2 mut"><span>${esc(o.job||o.mat||'งาน')}</span><span>฿${fmt(rest(o))}</span></div>`).join('')}<div class="row"><label>จำนวนเงินที่รับ<input id="ja" type="number" inputmode="numeric" value="${tot}"></label><label>วันที่รับ<input id="jd" type="date" value="${today()}"></label></div>${payFld('j')}<span id="je" class="err"></span><div class="row"><button class="btn grn" onclick="saveCjPay(${i})">บันทึกรับเงิน</button><button class="btn" onclick="viewJobs(${i},true)">← กลับ</button></div>`);$('#ja').select()}
 async function saveCjPay(i){const os=cjSelOs(i),a=+$('#ja').value,tot=os.reduce((t,o)=>t+rest(o),0),c=window._cc[i];if(!c)return;
   if(!(a>0)){$('#je').textContent='ใส่จำนวนเงินมากกว่า 0';return}if(a>tot){$('#je').textContent='เกินยอดค้างที่เลือก ฿'+fmt(tot);return}
-  const pm=payRead('j'),dt=$('#jd').value||today();let left=a;
-  try{for(const o of os){if(left<=0)break;const t=Math.min(left,rest(o));await db.doc('orders/'+o.id).update({deposit:(o.deposit||0)+t,method:pm.method,bank:pm.bank});await db.collection('ledger').add({date:dt,kind:'in',cat:'รับชำระงาน',amt:t,note:o.customer+(o.job?' · '+o.job:'')+' · '+pm.txt,method:pm.method,bank:pm.bank,orderId:o.id,created:Date.now()});left-=t}
+  const pm=payRead('j'),dt=$('#jd').value||today(),paid=[];let left=a;
+  try{for(const o of os){if(left<=0)break;const t=Math.min(left,rest(o));await db.doc('orders/'+o.id).update({deposit:(o.deposit||0)+t,method:pm.method,bank:pm.bank});paid.push(o);left-=t}if(paid.length)await db.collection('ledger').add({date:dt,kind:'in',cat:'รับชำระงาน',amt:a,note:paid[0].customer+' · '+(paid.length>1?paid.length+' งาน: ':'')+paid.map(o=>o.job||o.mat||'งาน').join(', ')+' · '+pm.txt,method:pm.method,bank:pm.bank,orderId:paid[0].id,orderIds:paid.map(o=>o.id),created:Date.now()});
     window._cjSel=new Set();viewJobs(i,true)}catch(e){$('#je').textContent='บันทึกไม่สำเร็จ บางงานอาจถูกตัดยอดไปแล้ว ตรวจสอบก่อนลองใหม่'}}
 function docForCust(i){const c=window._cc[i];if(!c)return;df={type:'quote',date:today(),customer:c.name,phone:c.phone||'',addr:c.addr||'',tax:c.tax||'',items:[{d:'',q:1,u:0}],disc:0,vat:false,paid:0,note:DNOTE.quote,orderId:'',pt:c.ptype||''};openModal(docFormHtml())}
 function favCust(i){const c=window._cc[i];if(!c)return;if(c.saved)db.doc('customers/'+c.id).update({fav:!c.fav}).catch(()=>{});else db.collection('customers').add({name:c.name,phone:c.phone||'',line:c.line||'',fb:c.fb||'',other:c.other||'',tax:c.tax||'',addr:c.addr||'',ptype:'',note:'',fav:true,created:Date.now()}).catch(()=>{})}
@@ -973,7 +973,7 @@ async function rmM(b){
   const row=b.closest('.mrow'),next=row.nextSibling;row.remove();
   if(!(await saveSet(null))){$('#ml').insertBefore(row,next);b.classList.remove('arm')}}
 function moreV(){const o=role=='owner';return `<div class="more">${[['customers','ลูกค้า','users'],['credit','เครดิต วางบิล','coins']].concat(role=='owner'?[]:[['acct','บัญชีของฉัน','users']]).concat([['calc','คิดราคา','calc']]).concat(o?[['users','พนักงานและบัญชี','users'],['set','ตั้งค่า','set']]:[]).map(n=>`<button class="btn" onclick="go('${n[0]}')">${svg(n[2],22)}${n[1]}</button>`).join('')}<button class="btn" onclick="openKalc()">${svg('calc',22)}เครื่องคิดเลข</button><button class="btn danger" onclick="logout()">${svg('out',22)}ออกจากระบบ</button></div>`}
-const BUILD='20261204i';
+const BUILD='20261204j';
 (async()=>{try{const t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!=BUILD&&sessionStorage.getItem('bld')!=m[1]){sessionStorage.setItem('bld',m[1]);location.reload()}}catch(e){}})();
 init();
 </script>
