@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="../app/icon-v3-180.png">
 <link rel="manifest" href="../app/manifest.webmanifest?v=3">
 <meta name="apple-mobile-web-app-title" content="MT STICKER">
-<title>MT STICKER (ตัวอย่าง 0.6.11)</title>
+<title>MT STICKER (ตัวอย่าง 0.6.12)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -92,6 +92,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
 .bigadd{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:68px;border:0;border-radius:18px;background:linear-gradient(135deg,#FF3B4E,#D4122A);color:#fff;font:700 21px/1 inherit;font-family:inherit;box-shadow:0 8px 24px rgba(230,30,50,.38),inset 0 1px 0 rgba(255,255,255,.25);cursor:pointer}.bigadd:active{transform:scale(.98)}.bigadd svg{width:28px;height:28px}
 .list.rows{grid-template-columns:1fr;max-width:860px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.jb{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.jb>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}.jb>summary::-webkit-details-marker{display:none}.jb>summary .top2 b{font-size:15px}.jb>summary::after{content:'แตะเพื่อดูรายละเอียดและตัวเลือก ▾';font-size:12px;color:var(--mut)}.jb[open]>summary::after{content:'ซ่อนรายละเอียด ▴'}.jb[open]>summary{margin-bottom:8px}.jb[open]{display:flex;flex-direction:column;gap:8px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;box-shadow:var(--shadow)}
 .top2{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .top2 b{font-size:17px;overflow-wrap:anywhere}
@@ -208,7 +209,7 @@ table.t.docs{min-width:0}
 .tile .tl{font-size:15px;font-weight:700;color:var(--tx);letter-spacing:.2px;margin-bottom:1px}.tile.on .tl{color:#fff}@media(max-width:700px){.tile .tl{font-size:14px}}
 .prbtn2{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-bottom:12px;background:linear-gradient(135deg,#F59E0B,#C2410C);border:0;color:#fff;font-weight:700;font-size:17px;padding:13px 20px;border-radius:14px;box-shadow:0 6px 20px rgba(245,158,11,.3)}.prbtn2:active{transform:scale(.98)}
 /* version label */
-:root{--ver:"เวอร์ชัน 0.6.11 (ตัวอย่าง)"}
+:root{--ver:"เวอร์ชัน 0.6.12 (ตัวอย่าง)"}
 .auth::after,.sidefoot::after,.more::after{content:var(--ver);display:block;text-align:center;font-size:11px;color:var(--mut);opacity:.75;margin-top:6px}
 .more::after{grid-column:1/-1}
 </style>
@@ -460,7 +461,9 @@ function ordGrp(list){const m=new Map();list.forEach(o=>{const k=nkey(o.customer
 function card(o,g){
   const i=Math.max(0,ST.indexOf(o.status)),r=rest(o),next=ST[i+1];
   const q=role=='owner'&&mat(o.mat)?quote(o.mat,o.w,o.h,o.qty,o.ptype,o.unit,o.printer):null;
-  return `<div class="card"${g?' style="background:var(--panel2);box-shadow:none;border-radius:14px"':''}><div class="top2"><b>${esc(g?o.job:o.customer)}</b><span class="badge" style="--c:${STC[i]}">${esc(o.status)}</span></div>${g?'':`<div>${esc(o.job)}</div>`}<div class="mut">${esc(o.no||'#'+o.id.slice(0,4))} · ${esc(o.mat)} ${ordSize(o)} × ${o.qty} ${(o.ulabel||UL[o.unit||'pc'])}${o.ptype=='ws'?' · <b>ราคาส่ง</b>':''}${o.printer?' · เครื่อง <b>'+esc(o.printer)+'</b>':''}${o.billedNo?' · วางบิลแล้ว '+esc(o.billedNo):''}${o.due?' · ส่ง '+dshort(o.due):''}${isLate(o)?' <span class="late">เลยกำหนด</span>':''}${o.phone?' · <a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a>':''}</div>${ctHtml(o)?'<div class="mut">'+ctHtml(o)+'</div>':''}<div class="seg${i>=4?' done':''}">${ST.map((s,k)=>`<span class="${k<=i?'f':''}" title="${s}"></span>`).join('')}</div><div class="money"><span class="mut">ราคา ${fmt(o.price)} · ชำระแล้ว ${fmt(o.deposit)}</span>${r>0?`<span class="owe">ค้าง ${fmt(r)}</span>`:'<span class="paid">ชำระครบ</span>'}</div>${q?`<div class="mut">ต้นทุนวัสดุ ${fmt(q.c)} · กำไรเบื้องต้น ${fmt((o.price||0)-q.c)}</div>`:''}<div class="acts">${next?`<button class="btn grow ${next=='พร้อมส่ง'||next=='ส่งมอบแล้ว'?'grn':'red'}" onclick="setSt('${o.id}','${next}')">ไปขั้นต่อไป: ${next}</button>`:''}${r>0?`<button class="btn sm" onclick="openPay('${o.id}')">${svg('cash',18)}รับเงิน</button>`:''}<button class="btn sm" onclick="docFromOrder('${o.id}')">${svg('docs',18)}ออกเอกสาร</button><button class="btn sm" onclick="editOrder('${o.id}')">แก้ไข</button></div><div class="acts"><select class="sel" aria-label="เปลี่ยนสถานะ" onchange="setSt('${o.id}',this.value)">${ST.map(s=>`<option${o.status==s?' selected':''}>${s}</option>`).join('')}</select>${role=='owner'?`<button class="btn sm danger" onclick="del('${o.id}',this)">ลบงาน</button>`:''}</div></div>`;
+  const top=`<div class="top2"><b>${esc(g?o.job:o.customer)}</b><span class="badge" style="--c:${STC[i]}">${esc(o.status)}</span></div>`,meta=`<div class="mut">${esc(o.no||'#'+o.id.slice(0,4))} · ${esc(o.mat)} ${ordSize(o)} × ${o.qty} ${(o.ulabel||UL[o.unit||'pc'])}${o.ptype=='ws'?' · <b>ราคาส่ง</b>':''}${o.printer?' · เครื่อง <b>'+esc(o.printer)+'</b>':''}${o.billedNo?' · วางบิลแล้ว '+esc(o.billedNo):''}${o.due?' · ส่ง '+dshort(o.due):''}${isLate(o)?' <span class="late">เลยกำหนด</span>':''}${o.phone?' · <a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a>':''}</div>${ctHtml(o)?'<div class="mut">'+ctHtml(o)+'</div>':''}`,seg=`<div class="seg${i>=4?' done':''}">${ST.map((s,k)=>`<span class="${k<=i?'f':''}" title="${s}"></span>`).join('')}</div>`,money=`<div class="money"><span class="mut">ราคา ${fmt(o.price)} · ชำระแล้ว ${fmt(o.deposit)}</span>${r>0?`<span class="owe">ค้าง ${fmt(r)}</span>`:'<span class="paid">ชำระครบ</span>'}</div>`,cost=`${q?`<div class="mut">ต้นทุนวัสดุ ${fmt(q.c)} · กำไรเบื้องต้น ${fmt((o.price||0)-q.c)}</div>`:''}`,acts=`<div class="acts">${next?`<button class="btn grow ${next=='พร้อมส่ง'||next=='ส่งมอบแล้ว'?'grn':'red'}" onclick="setSt('${o.id}','${next}')">ไปขั้นต่อไป: ${next}</button>`:''}${r>0?`<button class="btn sm" onclick="openPay('${o.id}')">${svg('cash',18)}รับเงิน</button>`:''}<button class="btn sm" onclick="docFromOrder('${o.id}')">${svg('docs',18)}ออกเอกสาร</button><button class="btn sm" onclick="editOrder('${o.id}')">แก้ไข</button></div><div class="acts"><select class="sel" aria-label="เปลี่ยนสถานะ" onchange="setSt('${o.id}',this.value)">${ST.map(s=>`<option${o.status==s?' selected':''}>${s}</option>`).join('')}</select>${role=='owner'?`<button class="btn sm danger" onclick="del('${o.id}',this)">ลบงาน</button>`:''}</div>`;
+  if(g)return `<details class="jb"><summary>${top}${money}</summary>${meta}${seg}${cost}${acts}</details>`;
+  return `<div class="card">${top}<div>${esc(o.job)}</div>${meta}${seg}${money}${cost}${acts}</div>`;
 }
 function editOrder(id){const o=orders.find(x=>x.id==id);if(!o)return;
   const ms=cfg.materials.some(m=>m.n==o.mat)?matOpts(o.mat):`<option selected>${esc(o.mat||'')}</option>`+matOpts(o.mat);
@@ -943,7 +946,7 @@ async function rmM(b){
   const row=b.closest('.mrow'),next=row.nextSibling;row.remove();
   if(!(await saveSet(null))){$('#ml').insertBefore(row,next);b.classList.remove('arm')}}
 function moreV(){const o=role=='owner';return `<div class="more">${[['customers','ลูกค้า','users'],['credit','เครดิต วางบิล','coins']].concat(role=='owner'?[]:[['acct','บัญชีของฉัน','users']]).concat([['calc','คิดราคา','calc']]).concat(o?[['users','พนักงานและบัญชี','users'],['set','ตั้งค่า','set']]:[]).map(n=>`<button class="btn" onclick="go('${n[0]}')">${svg(n[2],22)}${n[1]}</button>`).join('')}<button class="btn" onclick="openKalc()">${svg('calc',22)}เครื่องคิดเลข</button><button class="btn danger" onclick="logout()">${svg('out',22)}ออกจากระบบ</button></div>`}
-const BUILD='20261204d';
+const BUILD='20261204e';
 (async()=>{try{const t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!=BUILD&&sessionStorage.getItem('bld')!=m[1]){sessionStorage.setItem('bld',m[1]);location.reload()}}catch(e){}})();
 init();
 </script>
